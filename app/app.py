@@ -1,33 +1,6 @@
 import streamlit as st
-import mysql.connector
-import pandas as pd
 from datetime import date, timedelta, datetime
-
-def get_connection():
-    return mysql.connector.connect(
-        host="localhost",
-        user="root",
-        password="",
-        database="transport_public"
-    )
-
-def run_query(query, params=None, fetch=True):
-    conn = get_connection()
-    cursor = conn.cursor(dictionary=True)
-    try:
-        cursor.execute(query, params or ())
-        if fetch:
-            result = cursor.fetchall()
-            return pd.DataFrame(result)
-        else:
-            conn.commit()
-            return True
-    except mysql.connector.Error as err:
-        st.error(f"Eroare SQL: {err}")
-        return None
-    finally:
-        cursor.close()
-        conn.close()
+from database import run_query
 
 st.set_page_config(page_title="Transport Public", layout="wide")
 
@@ -308,7 +281,7 @@ elif rol == "Personal Vanzari":
                         st.success("Abonament emis.")
                         st.rerun()
         with c2:
-            st.markdown("**Prelungeste / Sterge Abonament**")
+            st.markdown("**Prelungeste Abonament**")
             if df_abo is not None and not df_abo.empty:
                 abo_ids = df_abo["id_abonament"].tolist()
                 with st.form("upd_abo"):
